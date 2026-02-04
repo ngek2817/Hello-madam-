@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine Envelope</title>
+  <style>
+    :root {
+      --bg: #ffc0cb;
+      --accent: #ff3399;
+      --muted: #ff6666;
+      --white: #fff;
+    }
+
+    html,body{height:100%;}
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, var(--bg), #ffe0f0);
+      padding: 24px;
+      color: #3a1530;
+    }
+
+    .card {
+      text-align: center;
+      max-width: 520px;
+      width: 100%;
+      background: rgba(255,255,255,0.7);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      backdrop-filter: blur(4px);
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: 1.5rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-size: 18px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 0;
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    button:active { transform: translateY(2px); }
+    button:focus { outline: none; box-shadow: 0 0 0 4px rgba(255,51,153,0.14); }
+
+    #yes { background: var(--accent); }
+    #no  { background: var(--muted); }
+
+    .envelope {
+      font-size: 86px;
+      margin: 6px auto;
+      line-height: 1;
+      display: none;
+      cursor: pointer;
+      user-select: none;
+      transition: transform .45s cubic-bezier(.2,.9,.3,1), opacity .25s ease;
+      will-change: transform, opacity;
+      width: 1ch;
+    }
+    .envelope[aria-hidden="false"] { display: inline-block; opacity: 1; }
+    .envelope.open { transform: translateY(-6px) rotateX(12deg) scale(1.04); }
+
+    #letter {
+      max-width: 420px;
+      margin: 14px auto 0;
+      padding: 12px 16px;
+      font-size: 18px;
+      color: var(--accent);
+      line-height: 1.4;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255,230,240,0.7), rgba(255,243,247,0.85));
+      box-shadow: 0 8px 18px rgba(255,51,153,0.06);
+      transform-origin: top center;
+      transform: translateY(8px) scale(.98);
+      opacity: 0;
+      display: none;
+      transition: transform .28s ease, opacity .28s ease;
+    }
+    #letter.show { display: block; transform: translateY(0) scale(1); opacity: 1; }
+
+    #from {
+      margin-top: 10px;
+      font-size: 15px;
+      font-style: italic;
+      color: #ff6699;
+      display: none;
+    }
+    #from.show { display: block; }
+
+    #feedback {
+      margin-top: 12px;
+      color: #6b2233;
+      font-size: 15px;
+      min-height: 1.2em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .envelope, #letter { transition: none; transform: none; }
+    }
+
+    @media (max-width: 420px) {
+      .envelope { font-size: 72px; }
+      #letter { font-size: 16px; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-describedby="feedback">
+    <h1>Will you be my Valentine? 💘</h1>
+
+    <div class="controls" role="group" aria-label="Answer choices">
+      <button id="yes" type="button">Yes 💕</button>
+      <button id="no"  type="button">No 😅</button>
+    </div>
+
+    <div id="envelope" class="envelope" role="button" tabindex="0"
+         aria-label="Envelope. Press Enter or Space to open." aria-hidden="true" aria-expanded="false">
+      ✉️
+    </div>
+
+    <div id="letter" role="region" aria-live="polite">
+      Thank you for clicking Yes 🫶<br>
+      I just want to tell you…<br>
+      I love you so much 😙
+    </div>
+
+    <div id="from" aria-hidden="true">From, Denny</div>
+
+    <div id="feedback" aria-live="polite"></div>
+  </main>
+
+  <script>
+    (function () {
+      const yesBtn = document.getElementById('yes');
+      const noBtn  = document.getElementById('no');
+      const envelope = document.getElementById('envelope');
+      const letter = document.getElementById('letter');
+      const from = document.getElementById('from');
+      const feedback = document.getElementById('feedback');
+
+      function showEnvelope() {
+        yesBtn.style.display = 'none';
+        noBtn.style.display = 'none';
+        envelope.setAttribute('aria-hidden', 'false');
+        envelope.style.display = 'inline-block';
+        envelope.focus();
+        feedback.textContent = '';
+      }
+
+      function openEnvelope() {
+        // change envelope to an "opened" state and reveal the letter & signature
+        envelope.classList.add('open');
+        envelope.innerText = '📨';
+        envelope.setAttribute('aria-expanded', 'true');
+
+        // show letter and signature
+        letter.classList.add('show');
+        from.classList.add('show');
+        from.setAttribute('aria-hidden', 'false');
+
+        // announce for screen readers
+        feedback.textContent = 'A love letter is revealed.';
+      }
+
+      function noMessage() {
+        // show a friendly inline message instead of an alert
+        feedback.textContent = 'You sure? 😅 (It\'s okay — I still think you’re wonderful.)';
+        // briefly highlight message
+        feedback.animate(
+          [
+            { opacity: 0, transform: 'translateY(-6px)' },
+            { opacity: 1, transform: 'translateY(0)' }
+          ],
+          { duration: 280, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'both' }
+        );
+      }
+
+      // Attach event listeners
+      yesBtn.addEventListener('click', showEnvelope);
+      noBtn.addEventListener('click', noMessage);
+
+      envelope.addEventListener('click', openEnvelope);
+
+      // Keyboard support: Enter/Space opens the envelope
+      envelope.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          openEnvelope();
+        }
+      });
+
+      // Allow reopening the letter when user presses Escape (optional friendly behavior)
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          // Reset to initial state
+          yesBtn.style.display = '';
+          noBtn.style.display = '';
+          envelope.style.display = 'none';
+          envelope.classList.remove('open');
+          envelope.setAttribute('aria-hidden', 'true');
+          envelope.setAttribute('aria-expanded', 'false');
+          envelope.innerText = '✉️';
+          letter.classList.remove('show');
+          from.classList.remove('show');
+          from.setAttribute('aria-hidden', 'true');
+          feedback.textContent = '';
+        }
+      });
+
+      // Progressive enhancement: if user has already accepted via query param ?yes=1 show envelope
+      try {
+        const params = new URLSearchParams(location.search);
+        if (params.get('yes') === '1') showEnvelope();
+      } catch (e) {
+        // ignore in older browsers
+      }
+    })();
+  </script>
+</body>
+</html>
